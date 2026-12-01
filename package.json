@@ -11,7 +11,7 @@
     "type": "git",
     "url": "git+https://github.com/ecies/js.git"
   },
-  "version": "0.5.1",
+  "version": "0.5.2",
   "engines": {
     "node": ">=16",
     "bun": ">=1",
@@ -53,7 +53,7 @@
   "scripts": {
     "check": "biome check",
     "check:fix": "biome check --fix",
-    "build": "npx tsc",
+    "build": "tsc",
     "test": "vitest",
     "test:browser": "node ./scripts/gen-browser-tests.mjs && cd tests-browser && pnpm test"
   },
