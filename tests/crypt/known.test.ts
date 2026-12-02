@@ -107,3 +107,69 @@ describe("test known encrypt and decrypt", () => {
     testDecryptKnown(sk, pk, TEXT, encrypted, config);
   });
 });
+
+// payloads from `encrypt_with_config` of ecies (Rust) 0.2.16, which picks the curve and cipher at
+// build time; each takes the AAD below
+describe("test known payloads with aad from ecies (Rust)", () => {
+  const AAD = encoder.encode("entry-name");
+
+  function testDecryptWithAad(sk: string, encrypted: Uint8Array, config: Config) {
+    expect(decoder.decode(decrypt(sk, encrypted, config, AAD))).toBe(TEXT);
+    expect(() => decrypt(sk, encrypted, config)).toThrow();
+    expect(() => decrypt(sk, encrypted, config, encoder.encode("other-name"))).toThrow();
+  }
+
+  it("tests secp256k1: aes (16 bytes nonce)", () => {
+    const sk = "5b5b1a0ff51e4350badd6f58d9e6fa6f57fbdbde6079d12901770dda3b803081";
+    const encrypted = decodeHex(
+      "04fbbd4f0375a7a01923dd064d27242f2c8fe21f4d5f0a6843af469eca16e48b74" +
+        "4a8f0040d0952d135af0b3c8aa87b427bbbcc305e7541a65c622bbae7648a2493f" +
+        "1fd4f4128d8449b995e3c81b6b0d1cd65faa1fc6e8a3b3b0e6f9d453450a085ea9" +
+        "8a6102cb9aa21f1f8f988fb8"
+    );
+    testDecryptWithAad(sk, encrypted, new Config());
+  });
+
+  it("tests secp256k1: chacha, compressed keys", () => {
+    const config = new Config();
+    config.isEphemeralKeyCompressed = true;
+    config.isHkdfKeyCompressed = true;
+    config.symmetricAlgorithm = "xchacha20";
+
+    const sk = "0000000000000000000000000000000000000000000000000000000000000002";
+    const encrypted = decodeHex(
+      "02d49d29a4c6b8b8d76710aab5c26cd36a7e932f0324ff96f85b803557467fabdd" +
+        "e21921e211ce3469d743294564afc3138f1b3706274868fc2d1c64059c85f804d2" +
+        "1c3ab7b28210e58ce5875d5eff87177bf41cbed0ce"
+    );
+    testDecryptWithAad(sk, encrypted, config);
+  });
+
+  it("tests x25519: chacha", () => {
+    const config = new Config();
+    config.ellipticCurve = "x25519";
+    config.symmetricAlgorithm = "xchacha20";
+
+    const sk = "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a";
+    const encrypted = decodeHex(
+      "8a00dc0d93616588afcb0e84d0c60a52e36624df34b01c50ccbaae2b32cad95556" +
+        "98e4ba481ce0010a45c548362e30c38337dd27150af0f2675595d8a1af86d91222" +
+        "3ac6bf76a3aca816b6f6b69d507e3c069809c452"
+    );
+    testDecryptWithAad(sk, encrypted, config);
+  });
+
+  it("tests ed25519: aes (12 bytes nonce)", () => {
+    const config = new Config();
+    config.ellipticCurve = "ed25519";
+    config.symmetricNonceLength = 12;
+
+    const sk = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
+    const encrypted = decodeHex(
+      "0a412cae6c3596a40b6259751969a7280c328b6f9809f26f552de1c96cda19c376" +
+        "7a575fc54400f45dd623e3d6ec6b03600b1562ef16321c6f39a7e3edc6e6b6b456" +
+        "c6445aba884bd792"
+    );
+    testDecryptWithAad(sk, encrypted, config);
+  });
+});

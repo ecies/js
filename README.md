@@ -50,29 +50,53 @@ hello world🌍
 
 See [Configuration](#configuration) to control with more granularity.
 
+### Additional authenticated data (AAD)
+
+If you're storing encrypted values by name, you can use the entry name as AAD.
+The payload doesn't include the name, so pass it again when you decrypt the value.
+If someone swaps two entries, neither value will decrypt under the other entry's name.
+
+```typescript
+import { ECIES_CONFIG, PrivateKey, decrypt, encrypt } from "eciesjs";
+
+const encoder = new TextEncoder();
+const sk = new PrivateKey();
+const name = encoder.encode("DATABASE_PASSWORD");
+
+const encrypted = encrypt(sk.publicKey.toBytes(), encoder.encode("msg"), ECIES_CONFIG, name);
+decrypt(sk.secret, encrypted, ECIES_CONFIG, name); // the bytes of "msg"
+decrypt(sk.secret, encrypted, ECIES_CONFIG, encoder.encode("API_TOKEN")); // throws
+```
+
+A missing or different AAD fails the same way as a tampered payload.
+No AAD and an empty one give the same payload, which works with the other ecies libraries as before.
+To decrypt a payload made with an AAD, you need eciesjs 0.5.2 or later, or [ecies](https://github.com/ecies/rs) (Rust) 0.2.16 or later; the other ecies libraries don't take an AAD yet.
+
 ## Sponsors
 
 <a href="https://dotenvx.com"><img alt="dotenvx" src="https://dotenvx.com/logo.png" width="200" height="200"/></a>
 
 ## API
 
-### `encrypt(receiverRawPK: string | Uint8Array, data: Uint8Array, config?: Config): Uint8Array`
+### `encrypt(receiverRawPK: string | Uint8Array, data: Uint8Array, config?: Config, aad?: Uint8Array): Uint8Array`
 
 Parameters:
 
 - `receiverRawPK` - Receiver's public key, hex `string` or `Uint8Array`
 - `data` - Data to encrypt
 - `config` - Optional configuration (defaults to `ECIES_CONFIG`)
+- `aad` - Optional [additional authenticated data](#additional-authenticated-data-aad), not included in the payload
 
 Returns: `Uint8Array`
 
-### `decrypt(receiverRawSK: string | Uint8Array, data: Uint8Array, config?: Config): Uint8Array`
+### `decrypt(receiverRawSK: string | Uint8Array, data: Uint8Array, config?: Config, aad?: Uint8Array): Uint8Array`
 
 Parameters:
 
 - `receiverRawSK` - Receiver's private key, hex `string` or `Uint8Array`
 - `data` - Data to decrypt
 - `config` - Optional configuration (defaults to `ECIES_CONFIG`)
+- `aad` - The [additional authenticated data](#additional-authenticated-data-aad) given to `encrypt`, if any
 
 Returns: `Uint8Array`
 

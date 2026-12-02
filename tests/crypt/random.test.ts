@@ -6,6 +6,7 @@ import { Config, type EllipticCurve } from "../../src/config";
 
 const encoder = new TextEncoder();
 const TEXT = encoder.encode("hello world🌍");
+const AAD = encoder.encode("entry-name");
 
 interface TestParameter {
   curve: EllipticCurve;
@@ -64,6 +65,30 @@ function checkHex(sk: PrivateKey, config: Config) {
   expect(decrypt(bytesToHex(sk.secret), encrypted, config)).toStrictEqual(TEXT);
 }
 
+function checkAad(sk: PrivateKey, config: Config) {
+  const pk = sk.publicKey.toBytes();
+  const withAad = encrypt(pk, TEXT, config, AAD);
+  expect(decrypt(sk.secret, withAad, config, AAD)).toStrictEqual(TEXT);
+  // a missing or different AAD fails like a tampered payload
+  expect(() => decrypt(sk.secret, withAad, config)).toThrow();
+  expect(() => decrypt(sk.secret, withAad, config, encoder.encode("other-name"))).toThrow();
+
+  // the payload doesn't include the AAD
+  const withoutAad = encrypt(pk, TEXT, config);
+  expect(withAad.length).toBe(withoutAad.length);
+  expect(() => decrypt(sk.secret, withoutAad, config, AAD)).toThrow();
+
+  // no AAD and an empty one are the same
+  expect(decrypt(sk.secret, withoutAad, config, new Uint8Array())).toStrictEqual(TEXT);
+  const withEmptyAad = encrypt(pk, TEXT, config, new Uint8Array());
+  expect(decrypt(sk.secret, withEmptyAad, config)).toStrictEqual(TEXT);
+
+  // like the data, the AAD must be a Uint8Array
+  const text = "entry-name" as unknown as Uint8Array;
+  expect(() => encrypt(pk, TEXT, config, text)).toThrow();
+  expect(() => decrypt(sk.secret, withAad, config, text)).toThrow();
+}
+
 function testRandom(config: Config) {
   const sk1 = new PrivateKey(undefined, config.ellipticCurve);
   const sk2 = new PrivateKey(undefined, config.ellipticCurve);
@@ -71,6 +96,7 @@ function testRandom(config: Config) {
   checkCompressed(sk1, config);
   checkUncompressed(sk2, config);
   checkHex(sk1, config);
+  checkAad(sk1, config);
 }
 
 function getConfig(
