@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- Add an optional `aad` parameter to `encrypt` and `decrypt`, for additional authenticated data (AAD), as in `encrypt_with_config` and `decrypt_with_config` of ecies (Rust) 0.2.16
+  - The cipher authenticates the AAD, but the payload doesn't include it: pass the same bytes to `decrypt`
+  - No AAD and an empty one give the same payload as before
+
 ## 0.5.1
 
 - Bump dependencies

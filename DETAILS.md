@@ -14,6 +14,8 @@ This library combines `secp256k1` and `AES-256-GCM` (powered by [@noble/curves](
 
 2. Use this AES session key to encrypt/decrypt the data under `AES-256-GCM`.
 
+   > If the caller passes additional authenticated data (AAD), `AES-256-GCM` authenticates it along with the data. The AAD isn't part of the encrypted data below, so `decrypt` must be given it again.
+
 The encrypted data structure is as follows:
 
 ```plaintext
