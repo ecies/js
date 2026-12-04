@@ -36,9 +36,6 @@ importers:
       undici:
         specifier: ^8.14.0
         version: 8.14.0
-      vite:
-        specifier: ^8.4.0
-        version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))

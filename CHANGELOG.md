@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Bump dependencies
+
 ## 0.5.1
 
 - Bump dependencies
