@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ecies/ciphers':
-        specifier: ^0.2.7
-        version: 0.2.7(@noble/ciphers@1.3.0)
+        specifier: ^0.2.8
+        version: 0.2.8(@noble/ciphers@1.3.0)
       '@noble/ciphers':
         specifier: ^1.3.0
         version: 1.3.0
@@ -135,8 +135,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ecies/ciphers@0.2.7':
-    resolution: {integrity: sha512-gpl+Ipy9BY+MM9S9MGm9+DpvUIwdIaRDSJuDuV67ByLUxEocz/sLlxyX0keKOC1eFl9H0pAWdtMh1TlWs8J4/Q==}
+  '@ecies/ciphers@0.2.8':
+    resolution: {integrity: sha512-K+yXbP6YVHedSnEcWOYoXAGFpzcaZJ1MEIwUlpm1O9R9T6oQXpB1vHDUlgLZCj502592FSSP73NffXcMaTGKoA==}
     engines: {bun: '>=1', deno: '>=2.7.10', node: '>=16'}
     peerDependencies:
       '@noble/ciphers': ^1.1.3
@@ -935,7 +935,7 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.9':
     optional: true
 
-  '@ecies/ciphers@0.2.7(@noble/ciphers@1.3.0)':
+  '@ecies/ciphers@0.2.8(@noble/ciphers@1.3.0)':
     dependencies:
       '@noble/ciphers': 1.3.0
 
