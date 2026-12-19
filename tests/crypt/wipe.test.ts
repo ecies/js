@@ -1,17 +1,18 @@
 import { ed25519 } from "@noble/curves/ed25519";
-import { hkdf } from "@noble/hashes/hkdf";
+import { expand, extract } from "@noble/hashes/hkdf";
 import { afterAll, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
 import { decrypt, encrypt, PrivateKey } from "../../src";
 import { Config, type EllipticCurve } from "../../src/config";
 
-// records each HKDF input (ephemeral key || shared point) and output (the symmetric key)
+// records each HKDF input (ephemeral key || shared point), the PRK extracted from it, and the
+// output expanded from the PRK (the symmetric key)
 type Hkdf = typeof import("@noble/hashes/hkdf");
 vi.mock("@noble/hashes/hkdf", async (importOriginal?: () => Promise<Hkdf>) => {
   // bun test passes no importOriginal; there, importing the module inside its own factory
   // gives the original
   const mod = importOriginal ? await importOriginal() : await import("@noble/hashes/hkdf");
-  return { ...mod, hkdf: vi.fn(mod.hkdf) };
+  return { ...mod, extract: vi.fn(mod.extract), expand: vi.fn(mod.expand) };
 });
 
 const multiply = vi.spyOn(PrivateKey.prototype, "multiply"); // returns the shared point
@@ -31,9 +32,9 @@ beforeEach(() => {
 
 const isWiped = (bytes: Uint8Array) => bytes.every((b) => b === 0);
 
-// After encrypt or decrypt returns, the shared point, the HKDF input, the derived key, the
-// ephemeral secret key and, on ed25519, the hashed secret keys each open the payload together
-// with its ephemeral public key, so each must be wiped (#925)
+// After encrypt or decrypt returns, the shared point, the HKDF input, the PRK, the derived key,
+// the ephemeral secret key and, on ed25519, the hashed secret keys each open the payload
+// together with its ephemeral public key, so each must be wiped (#925)
 describe.each<EllipticCurve>(["secp256k1", "x25519", "ed25519"])(
   "encrypt and decrypt wipe what opens the payload on %s (#925)",
   (curve) => {
@@ -44,10 +45,14 @@ describe.each<EllipticCurve>(["secp256k1", "x25519", "ed25519"])(
     // checks the one key derivation that encrypt or decrypt ran, and every hashed secret key
     // that eciesjs got from ed25519.utils
     const expectWiped = () => {
-      const hkdfMock = (hkdf as Mock<typeof hkdf>).mock; // bun test has no vi.mocked
-      expect(hkdfMock.calls).toHaveLength(1);
-      expect(isWiped(hkdfMock.calls[0][1] as Uint8Array)).toBe(true); // the HKDF input
-      expect(isWiped(hkdfMock.results[0].value)).toBe(true); // the derived key
+      // bun test has no vi.mocked
+      const extractMock = (extract as Mock<typeof extract>).mock;
+      const expandMock = (expand as Mock<typeof expand>).mock;
+      expect(extractMock.calls).toHaveLength(1);
+      expect(isWiped(extractMock.calls[0][1])).toBe(true); // the HKDF input
+      expect(isWiped(extractMock.results[0].value)).toBe(true); // the PRK
+      expect(expandMock.results).toHaveLength(1);
+      expect(isWiped(expandMock.results[0].value)).toBe(true); // the derived key
       expect(multiply.mock.results).toHaveLength(1);
       expect(isWiped(multiply.mock.results[0].value)).toBe(true); // the shared point
 
@@ -59,7 +64,7 @@ describe.each<EllipticCurve>(["secp256k1", "x25519", "ed25519"])(
       }
     };
 
-    it("encrypt wipes the shared point, HKDF input, derived key and ephemeral secret", () => {
+    it("encrypt wipes the shared point, HKDF input, PRK, derived key and ephemeral secret", () => {
       const receiver = new PrivateKey(undefined, curve);
       const receiverPK = receiver.publicKey.toBytes();
       const receiverPKBefore = Uint8Array.from(receiverPK);
