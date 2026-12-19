@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Wipe the HKDF pseudorandom key (PRK) in `deriveKey` once it's used, best effort. The PRK gives the derived key, and noble's `hkdf` left it in memory
+
 ## 0.5.2
 
 - Bump dependencies
