@@ -3,6 +3,8 @@
 ## 0.5.3
 
 - Wipe the HKDF pseudorandom key (PRK) in `deriveKey` once it's used, best effort. The PRK gives the derived key, and noble's `hkdf` left it in memory
+- Use `sealPayload` and `openPayload` from `@ecies/ciphers` 0.2.8. The payload format doesn't change
+  - With `aes-256-gcm`, `encrypt` and `decrypt` now refuse a `symmetricNonceLength` other than 12, 16 or 24. The type allows only 12 and 16, but a JavaScript caller could set any length
 
 ## 0.5.2
 
