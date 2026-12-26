@@ -24,12 +24,8 @@ packages:
     resolution: {integrity: sha512-2I0gnIVPtfnMw9ee9h1dJG7tp81+8Ob3OJb3Mv37rx5L40/b0i7djjCVvGOVqc9AEIQyvyu1i6ypKdFw8R8gQw==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@noble/curves@1.9.7':
-    resolution: {integrity: sha512-gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw==}
-    engines: {node: ^14.21.3 || >=16}
-
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
+  '@noble/curves@1.9.8':
+    resolution: {integrity: sha512-TguATpochbk7GqXasVogpMFl19U9bflgy5P8XWCo1LXwAieDrKaA4vh5/vkolYqfrdSkqcCfWFxyD4MVGDE+Sg==}
     engines: {node: ^14.21.3 || >=16}
 
   '@noble/hashes@1.8.2':
@@ -48,11 +44,9 @@ snapshots:
 
   '@noble/ciphers@1.3.0': {}
 
-  '@noble/curves@1.9.7':
+  '@noble/curves@1.9.8':
     dependencies:
-      '@noble/hashes': 1.8.0
-
-  '@noble/hashes@1.8.0': {}
+      '@noble/hashes': 1.8.2
 
   '@noble/hashes@1.8.2': {}
 
@@ -60,5 +54,5 @@ snapshots:
     dependencies:
       '@ecies/ciphers': 0.2.8(@noble/ciphers@1.3.0)
       '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.7
+      '@noble/curves': 1.9.8
       '@noble/hashes': 1.8.2
