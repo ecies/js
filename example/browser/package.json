@@ -15,7 +15,7 @@
     "eciesjs": "file:../.."
   },
   "devDependencies": {
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-bundle-visualizer": "^1.2.1"
   }
 }
